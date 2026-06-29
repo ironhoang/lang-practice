@@ -1,0 +1,18 @@
+syntax = "proto3";
+
+package user;
+
+service UserService {
+  rpc CreateProfile (CreateProfileRequest) returns (CreateProfileResponse);
+}
+
+message CreateProfileRequest {
+  string user_id      = 1;
+  string username     = 2;
+  string display_name = 3;
+}
+
+message CreateProfileResponse {
+  string user_id  = 1;
+  bool   success  = 2;
+}

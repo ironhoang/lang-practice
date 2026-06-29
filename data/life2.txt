@@ -1,0 +1,110 @@
+LỚP 1: THÓI QUEN & SỨC KHỎE (Daily Habits & Health)
+1. Stay in shape (Giữ vóc dáng cân đối, khỏe mạnh)
+① Running every morning is a great way to stay in shape.
+
+② I try to eat healthy meals to stay in shape and feel better.
+
+2. Take a quick nap (Chợp mắt một lát, ngủ trưa ngắn)
+① I usually take a quick nap for 15 minutes after lunch.
+
+② A quick nap can help you recharge your energy for the afternoon.
+
+3. Get enough sleep (Ngủ đủ giấc)
+① It is very important to get enough sleep to stay focused at work.
+
+② I rarely drink coffee in the evening because I want to get enough sleep.
+
+4. Catch a cold (Bị cảm lạnh)
+① Remember to wear a jacket, or you will catch a cold.
+
+② I caught a cold last week because of the sudden weather change.
+
+5. Take care of... (Chăm sóc, lo liệu cho...)
+① He stays at home to take care of his son on the weekend.
+
+② Don't worry about the project; I will take care of it.
+
+LỚP 2: GIAO TIẾP & ĐỜI SỐNG (Social & Everyday Life)
+6. Stay in touch (Giữ liên lạc)
+① We don't see each other often, but we still stay in touch.
+
+② Let's stay in touch through Zalo or email after this project.
+
+7. Make a decision (Đưa ra quyết định)
+① I need more time to make a decision about buying a new car.
+
+② It is not easy to make a final decision when you have many choices.
+
+8. Change your mind (Thay đổi ý định/quyết định)
+① I was going to go out, but I changed my mind because of the rain.
+
+② If you change your mind, please let me know as soon as possible.
+
+9. Waste time / Waste money (Lãng phí thời gian / Lãng phí tiền bạc)
+① Don't waste time scrolling on your phone when you are working.
+
+② Buying things you don't use is a huge waste of money.
+
+10. Pay attention to... (Chú ý, để tâm đến điều gì)
+① You should pay attention to the security guidelines when opening ports.
+
+② Please pay attention to what the speaker is saying.
+
+LỚP 3: CÔNG VIỆC & THỜI GIAN (Work & Planning)
+11. Run out of... (Hết, cạn kiệt cái gì đó)
+① We are going to run out of storage space if we don't clean the DB.
+
+② I need to go to the supermarket because we ran out of milk.
+
+12. Make progress (Có tiến bộ, có tiến triển)
+① His English is making great progress after two months of practicing.
+
+② We are making progress on fixing the critical bugs of the system.
+
+13. Take your time (Cứ thong thả, không cần vội)
+① Take your time to review the code; there is no rush.
+
+② You can take your time to think about my proposal.
+
+14. Keep an eye on... (Để mắt tới, theo dõi sát sao)
+① Please keep an eye on the server status while I am away.
+
+② We need to keep an eye on the market trends this week.
+
+15. Figure out... (Tìm ra cách giải quyết, hiểu ra vấn đề)
+① Give me ten minutes to figure out why the script failed.
+
+② I finally figured out how to fix the connection timeout issue.
+
+LỚP 4: CẢM XÚC & PHẢN ỨNG (Emotions & Responses)
+16. Deal with... (Đối phó, xử lý một vấn đề khó khăn)
+① As a backend developer, I have to deal with high traffic every day.
+
+② Learning how to deal with stress is important for everyone.
+
+17. Look forward to... (Mong đợi, trông chờ điều gì)
+① I am looking forward to hearing your feedback on my technical design.
+
+② The family is looking forward to the summer vacation.
+
+18. Make a mistake (Phạm sai lầm, mắc lỗi)
+① It is okay to make a mistake, as long as you learn from it.
+
+② I made a small mistake in the database configuration yesterday.
+
+19. Get used to... (Quen với điều gì/việc gì)
+① It took me a month to get used to the new development environment.
+
+② You will soon get used to speaking English every day.
+
+20. Make sense (Có lý, hợp lý, dễ hiểu)
+① His explanation makes a lot of sense; now I understand the logic.
+
+② This error message doesn't make any sense to me.
+
+🧠 Mẹo nhỏ để nạp từ:
+Các cụm từ ở mức độ này cực kỳ dễ ghép nối. Bạn có thể thử trò chơi "gộp câu" để tăng phản xạ:
+
+Ví dụ: "I need to take a quick nap (cụm 2) because I didn't get enough sleep (cụm 3) last night."
+
+Bạn có muốn chọn ra một vài cụm từ trong danh sách này để thử tự ghép thành một câu liên quan đến công việc hoặc cuộc sống của mình không?

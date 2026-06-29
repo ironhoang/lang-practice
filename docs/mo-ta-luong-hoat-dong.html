@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Luồng hoạt động API — Lang Practice</title>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+  <style>
+    :root {
+      --bg: #0f1117;
+      --surface: #1a1d27;
+      --border: #2e3044;
+      --accent: #7c6af7;
+      --accent2: #4ea8de;
+      --green: #56d364;
+      --yellow: #e3b341;
+      --red: #f85149;
+      --text: #e6edf3;
+      --muted: #8b949e;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding: 2rem 1rem;
+    }
+    .container { max-width: 900px; margin: 0 auto; }
+
+    h1 { font-size: 2rem; color: var(--accent); margin-bottom: .4rem; }
+    .subtitle { color: var(--muted); margin-bottom: 3rem; font-size: .95rem; }
+
+    h2 {
+      font-size: 1.3rem;
+      color: var(--accent2);
+      margin: 2.5rem 0 .8rem;
+      padding-left: .8rem;
+      border-left: 3px solid var(--accent2);
+    }
+    h3 { font-size: 1rem; color: var(--yellow); margin: 1.5rem 0 .5rem; }
+
+    p { color: var(--muted); margin-bottom: .8rem; font-size: .92rem; }
+
+    .section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.5rem;
+      margin-bottom: 2rem;
+    }
+
+    .diagram-wrap {
+      background: #fff;
+      border-radius: 8px;
+      padding: 1.2rem;
+      margin: 1rem 0;
+      overflow-x: auto;
+    }
+
+    /* badge pills */
+    .badge {
+      display: inline-block;
+      font-size: .72rem;
+      font-weight: 600;
+      padding: .15rem .5rem;
+      border-radius: 4px;
+      margin-right: .3rem;
+      vertical-align: middle;
+    }
+    .badge-get    { background: #1a6a3a; color: #56d364; }
+    .badge-post   { background: #2d4a1e; color: #a8d65a; }
+    .badge-patch  { background: #3a3010; color: #e3b341; }
+    .badge-delete { background: #3a1010; color: #f85149; }
+    .badge-grpc   { background: #1a2a4a; color: #4ea8de; }
+
+    /* endpoint table */
+    table { width: 100%; border-collapse: collapse; font-size: .85rem; margin: .8rem 0; }
+    th { text-align: left; color: var(--muted); font-weight: 600;
+         border-bottom: 1px solid var(--border); padding: .4rem .6rem; }
+    td { padding: .45rem .6rem; border-bottom: 1px solid var(--border); color: var(--text); }
+    td:first-child { font-family: monospace; color: var(--accent2); }
+    tr:last-child td { border-bottom: none; }
+
+    /* flow step list */
+    .steps { list-style: none; padding: 0; }
+    .steps li {
+      display: flex;
+      gap: .8rem;
+      margin-bottom: .7rem;
+      font-size: .88rem;
+    }
+    .step-num {
+      flex-shrink: 0;
+      width: 1.5rem;
+      height: 1.5rem;
+      background: var(--accent);
+      color: #fff;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: .75rem;
+      font-weight: 700;
+    }
+    .step-text { color: var(--muted); padding-top: .1rem; }
+    .step-text code {
+      background: var(--border);
+      color: var(--text);
+      padding: .1rem .3rem;
+      border-radius: 3px;
+      font-size: .82rem;
+    }
+
+    .note {
+      background: #1a2a1a;
+      border-left: 3px solid var(--green);
+      border-radius: 0 6px 6px 0;
+      padding: .6rem .9rem;
+      font-size: .85rem;
+      color: #a0c8a0;
+      margin: .8rem 0;
+    }
+    .warn {
+      background: #2a1a0a;
+      border-left: 3px solid var(--yellow);
+      border-radius: 0 6px 6px 0;
+      padding: .6rem .9rem;
+      font-size: .85rem;
+      color: #c8a060;
+      margin: .8rem 0;
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+
+  <h1>Luồng hoạt động API</h1>
+  <p class="subtitle">Mô tả chi tiết các luồng request trong hệ thống Lang Practice Microservices</p>
+
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <div class="section">
+    <h2>Tổng quan kiến trúc</h2>
+    <p>Mọi request từ client đều đi qua <strong>API Gateway</strong> — điểm duy nhất tiếp nhận traffic bên ngoài.
+       Gateway xác thực JWT rồi chuyển tiếp đến service tương ứng qua HTTP nội bộ.</p>
+
+    <div class="diagram-wrap">
+      <div class="mermaid">
+graph LR
+    C([Client<br/>Mobile / Web]) -->|HTTP :8000| GW
+
+    subgraph Docker Network
+        GW[API Gateway<br/>:8000]
+        GW -->|gRPC :50051| AS
+        GW -->|HTTP :8001| AS[Auth Service]
+        GW -->|HTTP :8002| US[User Service]
+        GW -->|HTTP :8003| CS[Catalog Service]
+        GW -->|HTTP :8004| PS[Progress Service]
+        AS -->|gRPC :50052| US
+        AS --- DB[(PostgreSQL)]
+        US --- DB
+        CS --- DB
+        PS --- DB
+    end
+
+    style GW fill:#4a3d8f,color:#fff
+    style AS fill:#1a4a2e,color:#fff
+    style US fill:#1a3a4a,color:#fff
+    style CS fill:#4a3a1a,color:#fff
+    style PS fill:#3a1a4a,color:#fff
+    style DB fill:#2a2a2a,color:#ccc
+      </div>
+    </div>
+
+    <div class="note">
+      Chỉ port <strong>8000</strong> (Gateway) được expose ra ngoài.
+      Các service còn lại chỉ giao tiếp trong Docker network.
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <div class="section">
+    <h2>1 — Xác thực JWT (mọi request protected)</h2>
+    <p>Với mỗi request cần đăng nhập, Gateway thực hiện verify token qua gRPC trước khi forward.</p>
+
+    <div class="diagram-wrap">
+      <div class="mermaid">
+sequenceDiagram
+    participant C as Client
+    participant GW as Gateway
+    participant AS as Auth Service (gRPC)
+    participant SVC as Downstream Service
+
+    C->>GW: Request + Authorization: Bearer &lt;token&gt;
+    GW->>AS: gRPC VerifyToken(token)
+    AS-->>GW: {is_valid, user_id, username}
+
+    alt Token hợp lệ
+        GW->>SVC: Request (bỏ Authorization header)<br/>+ X-User-Id: uuid<br/>+ X-Username: string
+        SVC-->>GW: Response
+        GW-->>C: Response
+    else Token không hợp lệ / hết hạn
+        GW-->>C: 401 Unauthorized
+    end
+      </div>
+    </div>
+
+    <div class="warn">
+      Downstream services <strong>không biết SECRET_KEY</strong>. Chúng chỉ đọc header
+      <code>X-User-Id</code> và <code>X-Username</code> do Gateway inject vào — và tin tưởng hoàn toàn.
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <div class="section">
+    <h2>2 — Đăng ký tài khoản</h2>
+
+    <div class="diagram-wrap">
+      <div class="mermaid">
+sequenceDiagram
+    participant C as Client
+    participant GW as Gateway
+    participant AS as Auth Service
+    participant US as User Service (gRPC)
+
+    C->>GW: POST /auth/register {email, username, password}
+    Note over GW: Public route — không verify JWT
+    GW->>AS: POST /register
+    AS->>AS: Hash password, lưu vào auth.users
+    AS->>US: gRPC CreateProfile(user_id, username)
+    US->>US: Tạo profile.user_profiles
+    US-->>AS: {success: true}
+    AS-->>GW: {message: "registered"}
+    GW-->>C: 201 Created
+      </div>
+    </div>
+
+    <ul class="steps">
+      <li><span class="step-num">1</span><span class="step-text">Client gửi <code>POST /auth/register</code> — route public, Gateway không verify JWT</span></li>
+      <li><span class="step-num">2</span><span class="step-text">Auth Service hash password bằng bcrypt, lưu vào schema <code>auth</code></span></li>
+      <li><span class="step-num">3</span><span class="step-text">Auth Service gọi gRPC <code>CreateProfile</code> đến User Service để tạo profile đồng thời</span></li>
+      <li><span class="step-num">4</span><span class="step-text">Profile được lưu vào schema <code>profile</code>, tách biệt hoàn toàn với auth</span></li>
+    </ul>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <div class="section">
+    <h2>3 — Đăng nhập</h2>
+
+    <div class="diagram-wrap">
+      <div class="mermaid">
+sequenceDiagram
+    participant C as Client
+    participant GW as Gateway
+    participant AS as Auth Service
+
+    C->>GW: POST /auth/login {email, password}
+    GW->>AS: POST /login
+    AS->>AS: Verify password (bcrypt)
+    AS->>AS: Tạo access_token (15 phút) + refresh_token (7 ngày)
+    AS-->>GW: {access_token, refresh_token, token_type}
+    GW-->>C: 200 OK {access_token, refresh_token}
+
+    Note over C: Client lưu tokens<br/>Dùng access_token cho mọi request tiếp theo
+      </div>
+    </div>
+
+    <table>
+      <tr><th>Token</th><th>Thời hạn</th><th>Dùng để</th></tr>
+      <tr><td>access_token</td><td>60 phút</td><td>Authorization header cho mọi API call</td></tr>
+      <tr><td>refresh_token</td><td>7 ngày</td><td>Lấy access_token mới khi hết hạn</td></tr>
+    </table>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <div class="section">
+    <h2>4 — Onboarding (lần đầu đăng nhập)</h2>
+    <p>Sau khi đăng nhập lần đầu, user cần chọn trình độ và chủ đề học trước khi vào bài học.</p>
+
+    <div class="diagram-wrap">
+      <div class="mermaid">
+sequenceDiagram
+    participant C as Client
+    participant GW as Gateway
+    participant US as User Service
+    participant CS as Catalog Service
+    participant PS as Progress Service
+
+    Note over C,PS: Tất cả request đều có Authorization header<br/>Gateway verify JWT → inject X-User-Id trước khi forward
+
+    C->>GW: GET /catalog/levels
+    GW->>CS: GET /levels
+    CS-->>C: [{id, code: "A1", name: "Beginner"}, ...]
+
+    C->>GW: PATCH /users/me/level {level_id}
+    GW->>US: PATCH /me/level
+    US->>US: Cập nhật current_level_id trong profile
+    US-->>C: 200 OK
+
+    C->>GW: GET /catalog/categories
+    GW->>CS: GET /categories
+    CS-->>C: [{id, slug: "life", name: "Cuộc sống"}, ...]
+
+    C->>GW: POST /progress/categories {category_ids: [...]}
+    GW->>PS: POST /categories
+    PS->>PS: Lưu danh sách chủ đề đã chọn
+    PS-->>C: 200 OK
+
+    C->>GW: PATCH /users/me/onboarding-complete
+    GW->>US: PATCH /me/onboarding-complete
+    US->>US: Set onboarding_completed = true
+    US-->>C: 200 OK
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <div class="section">
+    <h2>5 — Học bài (learning loop)</h2>
+
+    <div class="diagram-wrap">
+      <div class="mermaid">
+sequenceDiagram
+    participant C as Client
+    participant GW as Gateway
+    participant CS as Catalog Service
+    participant PS as Progress Service
+
+    C->>GW: GET /catalog/units?level_id=&category_id=
+    GW->>CS: GET /units
+    CS-->>C: [{id, title, display_order}, ...]
+
+    C->>GW: GET /catalog/units/{id}
+    GW->>CS: GET /units/{id}
+    CS-->>C: {id, title, phrases: [{text, translation, examples:[...]}]}
+
+    Note over C: User bắt đầu học unit
+
+    C->>GW: POST /progress/units/{id}/progress {status: "in_progress"}
+    GW->>PS: POST /units/{id}/progress
+    PS->>PS: Tạo record nếu chưa có<br/>Set started_at = now()
+    PS-->>C: {status: "in_progress", started_at}
+
+    Note over C: User hoàn thành unit
+
+    C->>GW: POST /progress/units/{id}/progress {status: "completed"}
+    GW->>PS: POST /units/{id}/progress
+    PS->>PS: Set completed_at = now()
+    PS-->>C: {status: "completed", completed_at}
+      </div>
+    </div>
+
+    <div class="note">
+      Record tiến độ được tạo <strong>lazily</strong> — chỉ khi user thực sự bắt đầu unit.
+      Không pre-populate cho toàn bộ catalog.
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <div class="section">
+    <h2>6 — Refresh token</h2>
+
+    <div class="diagram-wrap">
+      <div class="mermaid">
+sequenceDiagram
+    participant C as Client
+    participant GW as Gateway
+    participant AS as Auth Service
+
+    Note over C: access_token hết hạn → nhận 401
+
+    C->>GW: POST /auth/refresh {refresh_token}
+    Note over GW: Public route — không verify JWT
+    GW->>AS: POST /refresh
+    AS->>AS: Verify refresh_token<br/>Tạo cặp token mới
+    AS-->>C: {access_token, refresh_token} (mới)
+
+    Note over C: Dùng access_token mới cho request tiếp theo
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <div class="section">
+    <h2>Bảng API endpoint</h2>
+
+    <h3>Public (không cần JWT)</h3>
+    <table>
+      <tr><th>Method</th><th>Path</th><th>Mô tả</th></tr>
+      <tr><td><span class="badge badge-post">POST</span>/auth/register</td><td>Tạo tài khoản</td></tr>
+      <tr><td><span class="badge badge-post">POST</span>/auth/login</td><td>Đăng nhập, nhận tokens</td></tr>
+      <tr><td><span class="badge badge-post">POST</span>/auth/refresh</td><td>Làm mới access token</td></tr>
+    </table>
+
+    <h3>User Service (cần JWT)</h3>
+    <table>
+      <tr><th>Method</th><th>Path</th><th>Mô tả</th></tr>
+      <tr><td><span class="badge badge-get">GET</span>/users/me</td><td>Lấy profile hiện tại</td></tr>
+      <tr><td><span class="badge badge-patch">PATCH</span>/users/me</td><td>Cập nhật display_name, bio, avatar</td></tr>
+      <tr><td><span class="badge badge-patch">PATCH</span>/users/me/level</td><td>Chọn trình độ học <code>{level_id}</code></td></tr>
+      <tr><td><span class="badge badge-patch">PATCH</span>/users/me/onboarding-complete</td><td>Đánh dấu onboarding xong</td></tr>
+    </table>
+
+    <h3>Catalog Service (cần JWT)</h3>
+    <table>
+      <tr><th>Method</th><th>Path</th><th>Mô tả</th></tr>
+      <tr><td><span class="badge badge-get">GET</span>/catalog/levels</td><td>Danh sách trình độ A1 → C1</td></tr>
+      <tr><td><span class="badge badge-get">GET</span>/catalog/categories</td><td>Danh sách chủ đề (Life, Tech, Work)</td></tr>
+      <tr><td><span class="badge badge-get">GET</span>/catalog/units</td><td>Danh sách bài học <code>?level_id=&category_id=</code></td></tr>
+      <tr><td><span class="badge badge-get">GET</span>/catalog/units/{id}</td><td>Chi tiết bài học + phrases + examples</td></tr>
+    </table>
+
+    <h3>Progress Service (cần JWT)</h3>
+    <table>
+      <tr><th>Method</th><th>Path</th><th>Mô tả</th></tr>
+      <tr><td><span class="badge badge-get">GET</span>/progress/categories</td><td>Chủ đề đã chọn của user</td></tr>
+      <tr><td><span class="badge badge-post">POST</span>/progress/categories</td><td>Chọn chủ đề <code>{category_ids:[...]}</code></td></tr>
+      <tr><td><span class="badge badge-get">GET</span>/progress/units/{id}/progress</td><td>Tiến độ 1 unit</td></tr>
+      <tr><td><span class="badge badge-post">POST</span>/progress/units/{id}/progress</td><td>Cập nhật tiến độ <code>{status}</code></td></tr>
+    </table>
+
+    <h3>Internal gRPC</h3>
+    <table>
+      <tr><th>Caller</th><th>Callee</th><th>Method</th><th>Mô tả</th></tr>
+      <tr>
+        <td>Gateway</td>
+        <td>Auth Service :50051</td>
+        <td><span class="badge badge-grpc">gRPC</span>VerifyToken</td>
+        <td>Xác thực JWT mỗi request protected</td>
+      </tr>
+      <tr>
+        <td>Auth Service</td>
+        <td>User Service :50052</td>
+        <td><span class="badge badge-grpc">gRPC</span>CreateProfile</td>
+        <td>Tạo profile ngay sau khi đăng ký</td>
+      </tr>
+    </table>
+  </div>
+
+</div>
+
+<script>
+  mermaid.initialize({
+    startOnLoad: true,
+    theme: "default",
+    sequence: { actorMargin: 60, messageMargin: 30 },
+    flowchart: { curve: "basis" }
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,105 @@
+Dưới đây là thêm 20 cụm từ Tech-English chuyên sâu hơn một chút về quy trình làm phần mềm, quản lý source code và vận hành hệ thống. Đây là những cụm từ "gối đầu giường" mà bất kỳ lập trình viên nào cũng phải nói ra hoặc nghe thấy hàng ngày khi làm việc với đối tác nước ngoài:
+
+LỚP 1: QUẢN LÝ SOURCE CODE & QUY TRÌNH (Git & Workflow)
+1. Merge the code into... (Gộp code vào nhánh...)
+① Once the review is done, you can merge the code into the main branch.
+
+② We cannot merge the code into production because the tests are failing.
+
+2. Resolve a conflict (Xử lý xung đột code - Merge Conflict)
+① It took me fifteen minutes to resolve a conflict in the database schema file.
+
+② Please resolve the conflicts before pushing your changes to GitHub.
+
+3. Revert a commit / change (Hoàn tác, quay lại commit/sự thay đổi trước đó)
+① We had to revert the latest commit because it broke the login API.
+
+② If the deployment fails, we will revert the changes immediately.
+
+4. Set up the CI/CD pipeline (Cài đặt luồng tự động deploy/test)
+① I am going to set up the CI/CD pipeline using GitHub Actions tomorrow.
+
+② A proper CI/CD pipeline helps us deploy new features much faster.
+
+5. Keep the local repository up to date (Cập nhật code máy local mới nhất)
+① You should always pull the latest code to keep your local repository up to date.
+
+② Remember to keep your local repository up to date to avoid big merge conflicts.
+
+LỚP 2: DATA, LOGGING & BẢO MẬT (Data, Logs & Security)
+6. Parse the data (Phân tích, bóc tách cấu trúc dữ liệu - ví dụ JSON, String)
+① The system will fetch the API response and parse the data into a JSON object.
+
+② We need to write a script to parse the log files and find duplicate records.
+
+7. Encrypt the password / sensitive data (Mã hóa mật khẩu / dữ liệu nhạy cảm)
+① We must encrypt user passwords before saving them into the database.
+
+② It is required by security policy to encrypt all sensitive data in transit.
+
+8. Check the application logs (Kiểm tra lịch sử ghi nhận log của ứng dụng)
+① Let's check the application logs to trace down the connection timeout error.
+
+② I always check the application logs whenever a background task fails.
+
+9. Grant permission / access (Cấp quyền truy cập cho ai/cái gì)
+① The administrator will grant you access to the staging server.
+
+② We need to grant read permission to the Redis service container.
+
+10. Handle an exception (Bắt và xử lý ngoại lệ/lỗi trong code - Try/Catch)
+① Remember to use try-catch blocks to handle exceptions properly.
+
+② The API should handle database exceptions without crashing the application.
+
+LỚP 3: HIỆU NĂNG & ĐỘ TIN CẬY (Performance & Reliability)
+11. Hit the rate limit (Bị chặn do vượt quá giới hạn lượt gọi API trong một khoảng thời gian)
+① Our trading bot hit the rate limit because it sent too many requests to the exchange.
+
+② We should implement caching to avoid hitting the API rate limit.
+
+12. Reduce API latency (Giảm độ trễ/tăng tốc độ phản hồi của API)
+① Optimizing the raw SQL queries helped us reduce API latency by fifty percent.
+
+② Using Redis for frequently used data is the best way to reduce API latency.
+
+13. Cause a memory leak (Gây ra hiện tượng rò rỉ bộ nhớ)
+① Unclosed database connections can cause a serious memory leak.
+
+② We need to profile the application to find out which function is causing the memory leak.
+
+14. Ensure zero downtime (Đảm bảo hệ thống hoạt động liên tục không bị gián đoạn khi cập nhật)
+① We use Docker and a reverse proxy to ensure zero downtime during deployment.
+
+② The client requires us to ensure zero downtime for the payment microservice.
+
+15. Clear the cache (Xóa bộ nhớ đệm)
+① If the data is not updating, you might need to clear the Redis cache.
+
+② We should clear the cache automatically after modifying the category list.
+
+LỚP 4: THỬ NGHIỆM & TRIỂN KHAI (Testing & Environment)
+16. Reproduce a bug (Tái hiện lại lỗi/bug theo đúng các bước xảy ra trước đó)
+① Can you show me the exact steps to reproduce this bug on my local machine?
+
+② It's hard to fix the issue because I cannot reproduce the bug in the staging environment.
+
+17. Push code to the staging environment (Đẩy code lên môi trường test thử nghiệm)
+① After testing locally, we can push the code to the staging environment.
+
+② The QA team will verify the new feature once we push the code to staging.
+
+18. Go live / Deploy to production (Chính thức đưa hệ thống lên môi trường thật cho người dùng)
+① The system is stable now, so we are ready to go live this midnight.
+
+② We need to double-check the configuration before we deploy to production.
+
+19. Run automated tests (Chạy các bài kiểm tra/test tự động)
+① The CI/CD pipeline will run automated tests every time a developer creates a PR.
+
+② We must run automated tests to make sure no existing features are broken.
+
+20. Roll back to the previous version (Quay về phiên bản chạy ổn định trước đó khi bản mới lỗi)
+① If the production server crashes, we will roll back to the previous version.
+
+② Thanks to Docker, we can roll back to the previous stable version within a minute.

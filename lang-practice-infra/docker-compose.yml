@@ -1,0 +1,145 @@
+services:
+
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-app_user}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-secret}
+      POSTGRES_DB: ${POSTGRES_DB:-langpractice}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    expose:
+      - "5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-app_user}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  # ── Auth Service ──────────────────────────────────────
+  auth-service:
+    build:
+      context: ../lang-practice-auth
+      dockerfile: Dockerfile
+    environment:
+      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-app_user}:${POSTGRES_PASSWORD:-secret}@db:5432/${POSTGRES_DB:-langpractice}
+      DB_SCHEMA: auth
+      SECRET_KEY: ${SECRET_KEY:-dev-secret-change-me}
+      ACCESS_TOKEN_EXPIRE_MINUTES: ${ACCESS_TOKEN_EXPIRE_MINUTES:-60}
+      REFRESH_TOKEN_EXPIRE_DAYS: ${REFRESH_TOKEN_EXPIRE_DAYS:-7}
+      USER_GRPC_ADDRESS: user-service:50052
+    volumes:
+      - ../lang-practice-auth/alembic/versions:/app/alembic/versions
+    depends_on:
+      db:
+        condition: service_healthy
+    expose: ["50051"]
+    ports:
+      - "8001:8001"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8001/docs')"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 15s
+
+  # ── User Service ──────────────────────────────────────
+  user-service:
+    build:
+      context: ../lang-practice-user
+      dockerfile: Dockerfile
+    environment:
+      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-app_user}:${POSTGRES_PASSWORD:-secret}@db:5432/${POSTGRES_DB:-langpractice}
+      DB_SCHEMA: profile
+    volumes:
+      - ../lang-practice-user/alembic/versions:/app/alembic/versions
+    depends_on:
+      db:
+        condition: service_healthy
+    expose: ["50052"]
+    ports:
+      - "8002:8002"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8002/docs')"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 15s
+
+  # ── Catalog Service ───────────────────────────────────
+  catalog-service:
+    build:
+      context: ../lang-practice-catalog
+      dockerfile: Dockerfile
+    environment:
+      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-app_user}:${POSTGRES_PASSWORD:-secret}@db:5432/${POSTGRES_DB:-langpractice}
+      DB_SCHEMA: catalog
+    volumes:
+      - ../lang-practice-catalog/alembic/versions:/app/alembic/versions
+      - ../html-with-audio:/app/data/html:ro
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "8003:8003"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8003/docs')"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 15s
+
+  # ── Progress Service ──────────────────────────────────
+  progress-service:
+    build:
+      context: ../lang-practice-progress
+      dockerfile: Dockerfile
+    environment:
+      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-app_user}:${POSTGRES_PASSWORD:-secret}@db:5432/${POSTGRES_DB:-langpractice}
+      DB_SCHEMA: progress
+    volumes:
+      - ../lang-practice-progress/alembic/versions:/app/alembic/versions
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "8004:8004"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8004/docs')"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 15s
+
+  # ── API Gateway ───────────────────────────────────────
+  gateway:
+    build:
+      context: ../lang-practice-gateway
+      dockerfile: Dockerfile
+    environment:
+      AUTH_GRPC_ADDRESS: auth-service:50051
+      AUTH_SERVICE_URL: http://auth-service:8001
+      USER_SERVICE_URL: http://user-service:8002
+      CATALOG_SERVICE_URL: http://catalog-service:8003
+      PROGRESS_SERVICE_URL: http://progress-service:8004
+    depends_on:
+      auth-service:
+        condition: service_healthy
+      user-service:
+        condition: service_healthy
+      catalog-service:
+        condition: service_healthy
+      progress-service:
+        condition: service_healthy
+    ports:
+      - "8000:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/docs')"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 15s
+
+volumes:
+  postgres_data:

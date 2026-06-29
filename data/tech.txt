@@ -1,0 +1,102 @@
+1. Build the backend using
+We should build the backend using FastAPI and Celery.
+
+The team decided to build the backend using Java Spring Boot for better stability.
+
+2. Deploy the application with
+It's easier to deploy the application with Docker Compose in the staging environment.
+
+We can deploy the application with Kubernetes to handle high traffic.
+
+3. Handle background tasks
+We will use Celery to handle background tasks like sending notification emails.
+
+It is better to handle background tasks asynchronously to avoid blocking the main thread.
+
+4. Implement a state machine logic
+We need to implement a state machine logic to track the trading strategy steps.
+
+I will implement a state machine logic to manage the order management system.
+
+5. Design a microservice architecture
+Our team is planning to design a microservice architecture for the new project.
+
+Before rewriting the system, we need to design a microservice architecture carefully.
+
+
+6. Use ... as the primary database 
+We will use PostgreSQL as the primary database to store user information.
+
+Why don't we use MongoDB as the primary database for this chat application?
+
+7. Use Redis for caching
+We should use Redis for caching to reduce API latency.
+
+The system will use Redis for caching frequently accessed configuration data.
+
+8. Prepare seed data
+Don't forget to prepare seed data for the initial learning categories.
+
+We need to prepare seed data before running the automated integration tests.
+
+9. Optimize database queries
+We must optimize database queries because the dashboard is loading very slowly.
+
+Adding proper indexes will help us optimize database queries significantly.
+
+10. Clean up the database
+I wrote a scheduled script to handle duplicate files and clean up the database.
+
+We should run a weekly cron job to clean up the database and delete expired sessions.
+
+
+11. Expose an API endpoint
+The backend will expose an API endpoint for user registration.
+
+We need to expose an API endpoint so the frontend can fetch the currency strength index.
+
+12. Implement user authentication
+We can use JWT to implement user authentication and authorization securely.
+
+The first task of this sprint is to implement user authentication for the mobile app.
+
+13. Set up a cron job
+We need to set up a cron job to clear expired temporary tokens every midnight.
+
+I will set up a cron job to automatically back up the database daily.
+
+14. Integrate a third-party API
+Next week, we will integrate a third-party API to fetch real-time market data.
+
+It took me three days to integrate a third-party API for payment processing.
+
+15. Handle file uploads securely
+Since our system allows users to upload avatars, we must handle file uploads securely.
+
+To handle file uploads securely, we should validate the file extension and size on the backend.
+
+
+16. Monitor system performance
+We use Prometheus and Grafana to monitor system performance in real time.
+
+It's important to monitor system performance during the marketing campaign.
+
+17. Track down an issue
+It took me two hours to track down the issue in the Redis connection pool.
+
+Let's check the application logs to track down the issue as soon as possible.
+
+18. Scale out the system
+When traffic increases, we can easily scale out the system using Docker containers.
+
+We need to scale out the system to prepare for the upcoming product launch.
+
+19. Write unit tests
+To ensure system stability, we must write unit tests for all core services.
+
+You should write unit tests before raising a Pull Request.
+
+20. Review someone's code
+I am going to raise a Pull Request, please review my code when you have time.
+
+Spending time to review someone's code helps the whole team improve code quality.
