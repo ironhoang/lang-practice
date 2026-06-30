@@ -1,0 +1,17 @@
+fastapi==0.115.5
+pydantic-settings==2.7.0
+uvicorn[standard]==0.32.1
+sqlalchemy[asyncio]==2.0.36
+asyncpg==0.30.0
+alembic==1.14.0
+pydantic==2.10.3
+python-dotenv==1.0.1
+python-multipart==0.0.20
+boto3==1.35.99
+celery==5.4.0
+redis==5.2.1
+silero-vad==5.1.2
+faster-whisper==1.1.1
+transformers==4.47.1
+requests==2.32.3
+openai==1.59.3

@@ -32,15 +32,29 @@ start_service() {
 log "=== Build tất cả images ==="
 docker compose build
 
+# ── Infrastructure ────────────────────────────────────────────────────────────
 start_service db
+start_service redis
+start_service minio
+
+# ── Core services ─────────────────────────────────────────────────────────────
 start_service auth-service
 start_service user-service
 start_service catalog-service
 start_service progress-service
+
+# ── Audio pipeline ────────────────────────────────────────────────────────────
+start_service audio-service
+log "=== Start audio-worker ==="
+docker compose up -d audio-worker
+log "audio-worker ✓"
+
+# ── Gateway (cuối cùng — depends on tất cả) ───────────────────────────────────
 start_service gateway
 
 echo ""
 log "=== Tất cả service đã chạy ==="
 docker compose ps
 echo ""
-log "Gateway: http://localhost:8000"
+log "Gateway  : http://localhost:8000"
+log "MinIO UI : http://localhost:9001  (minioadmin / minioadmin)"

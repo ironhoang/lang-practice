@@ -17,6 +17,35 @@ services:
       timeout: 5s
       retries: 5
 
+  # ── Redis ─────────────────────────────────────────────
+  redis:
+    image: redis:7-alpine
+    expose:
+      - "6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  # ── MinIO ─────────────────────────────────────────────
+  minio:
+    image: minio/minio:latest
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-minioadmin}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-minioadmin}
+    volumes:
+      - minio_data:/data
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    healthcheck:
+      test: ["CMD", "mc", "ready", "local"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
   # ── Auth Service ──────────────────────────────────────
   auth-service:
     build:
@@ -112,6 +141,75 @@ services:
       retries: 6
       start_period: 15s
 
+  # ── Audio Service ─────────────────────────────────────
+  audio-service:
+    build:
+      context: ../lang-practice-audio
+      dockerfile: Dockerfile
+    environment:
+      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-app_user}:${POSTGRES_PASSWORD:-secret}@db:5432/${POSTGRES_DB:-langpractice}
+      DB_SCHEMA: audio
+      REDIS_URL: redis://redis:6379/0
+      MINIO_ENDPOINT: minio:9000
+      MINIO_ACCESS_KEY: ${MINIO_ROOT_USER:-minioadmin}
+      MINIO_SECRET_KEY: ${MINIO_ROOT_PASSWORD:-minioadmin}
+      MINIO_BUCKET: user-recordings
+      MINIO_SECURE: "false"
+      WHISPER_MODEL: ${WHISPER_MODEL:-base}
+      WHISPER_LANGUAGE: ${WHISPER_LANGUAGE:-en}
+      LLM_PROVIDER: ${LLM_PROVIDER:-openai}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      OPENAI_MODEL: ${OPENAI_MODEL:-gpt-4o-mini}
+      DEEPSEEK_API_KEY: ${DEEPSEEK_API_KEY:-}
+      DEEPSEEK_MODEL: ${DEEPSEEK_MODEL:-deepseek-chat}
+    volumes:
+      - ../lang-practice-audio/alembic/versions:/app/alembic/versions
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      minio:
+        condition: service_healthy
+    ports:
+      - "8005:8005"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8005/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 15s
+
+  # ── Audio Worker ──────────────────────────────────────
+  audio-worker:
+    build:
+      context: ../lang-practice-audio
+      dockerfile: Dockerfile
+    command: celery -A app.celery_app.celery_app worker --loglevel=info --concurrency=2
+    environment:
+      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-app_user}:${POSTGRES_PASSWORD:-secret}@db:5432/${POSTGRES_DB:-langpractice}
+      DB_SCHEMA: audio
+      REDIS_URL: redis://redis:6379/0
+      MINIO_ENDPOINT: minio:9000
+      MINIO_ACCESS_KEY: ${MINIO_ROOT_USER:-minioadmin}
+      MINIO_SECRET_KEY: ${MINIO_ROOT_PASSWORD:-minioadmin}
+      MINIO_BUCKET: user-recordings
+      MINIO_SECURE: "false"
+      WHISPER_MODEL: ${WHISPER_MODEL:-base}
+      LLM_PROVIDER: ${LLM_PROVIDER:-openai}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      OPENAI_MODEL: ${OPENAI_MODEL:-gpt-4o-mini}
+      DEEPSEEK_API_KEY: ${DEEPSEEK_API_KEY:-}
+      DEEPSEEK_MODEL: ${DEEPSEEK_MODEL:-deepseek-chat}
+      HF_HOME: /opt/hf_cache
+    volumes:
+      - hf_cache:/opt/hf_cache
+    depends_on:
+      audio-service:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
   # ── API Gateway ───────────────────────────────────────
   gateway:
     build:
@@ -123,6 +221,7 @@ services:
       USER_SERVICE_URL: http://user-service:8002
       CATALOG_SERVICE_URL: http://catalog-service:8003
       PROGRESS_SERVICE_URL: http://progress-service:8004
+      AUDIO_SERVICE_URL: http://audio-service:8005
     depends_on:
       auth-service:
         condition: service_healthy
@@ -131,6 +230,8 @@ services:
       catalog-service:
         condition: service_healthy
       progress-service:
+        condition: service_healthy
+      audio-service:
         condition: service_healthy
     ports:
       - "8000:8000"
@@ -143,3 +244,5 @@ services:
 
 volumes:
   postgres_data:
+  minio_data:
+  hf_cache:

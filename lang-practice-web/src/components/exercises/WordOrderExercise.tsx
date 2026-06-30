@@ -92,6 +92,12 @@ export default function WordOrderExercise({ exercise, onComplete }: Props) {
       {allPlaced && !checkAnswer(placed, exercise.answer) && !shake && (
         <p className="exercise-error">Chưa đúng, hãy thử lại</p>
       )}
+
+      {attempts > 0 && (
+        <button className="skip-btn" onClick={() => onComplete(false)}>
+          Bỏ qua →
+        </button>
+      )}
     </div>
   )
 }

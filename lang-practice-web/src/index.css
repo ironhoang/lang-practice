@@ -634,6 +634,93 @@ button:disabled { opacity: .6; cursor: not-allowed; }
 .pron-result.success { color: var(--green); background: #0d1f10; }
 .pron-result.error   { color: var(--red);   background: #1f0d0d; }
 
+/* ── Skip button ─────────────────────────────────────────────── */
+.skip-btn {
+  background: none; border: none;
+  color: var(--muted); font-size: .85rem;
+  cursor: pointer; padding: .25rem .5rem;
+  transition: color .15s;
+}
+.skip-btn:hover { color: var(--text); }
+
+/* ── Pronunciation error box ─────────────────────────────────── */
+.pron-error-box {
+  display: flex; align-items: flex-start; gap: .6rem;
+  background: #1f0d0d; border: 1px solid var(--red);
+  border-radius: 8px; padding: .75rem 1rem;
+  width: 100%;
+}
+.pron-error-icon { font-size: 1.1rem; flex-shrink: 0; }
+.pron-error-msg  { color: var(--red); font-size: .92rem; line-height: 1.5; }
+
+/* ── Analyzing spinner ───────────────────────────────────────── */
+@keyframes spin { to { transform: rotate(360deg); } }
+.analyzing-spinner {
+  width: 36px; height: 36px;
+  border: 3px solid var(--border);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin .8s linear infinite;
+}
+.analyzing-text { color: var(--muted); font-size: .9rem; }
+
+/* ── Feedback Panel ──────────────────────────────────────────── */
+.feedback-panel {
+  display: flex; flex-direction: column; gap: 1rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.25rem;
+}
+
+.feedback-score-header {
+  display: flex; justify-content: space-between; align-items: baseline;
+  margin-bottom: .4rem;
+}
+.feedback-score-label { font-size: .8rem; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
+.feedback-score-value { font-size: 1.4rem; font-weight: 700; }
+
+.feedback-bar-track {
+  height: 8px; background: var(--border); border-radius: 99px; overflow: hidden;
+}
+.feedback-bar-fill {
+  height: 100%; border-radius: 99px;
+  transition: width .6s ease;
+}
+
+.feedback-section-title { font-size: .8rem; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; margin-bottom: .4rem; }
+
+.feedback-mispronounced ul { list-style: none; display: flex; flex-direction: column; gap: .3rem; }
+.feedback-mispronounced li { font-size: .9rem; }
+.mispronounced-word { color: var(--red); font-weight: 600; }
+.mispronounced-hint { color: var(--muted); }
+
+.feedback-text {
+  font-size: .95rem; color: var(--text);
+  background: #13151f; border-radius: 8px;
+  padding: .75rem 1rem; line-height: 1.6;
+  border-left: 3px solid var(--accent);
+}
+
+.feedback-actions { display: flex; flex-direction: column; gap: .6rem; }
+.feedback-btn-secondary {
+  background: transparent;
+  border: 1.5px solid var(--border);
+  border-radius: 50px;
+  color: var(--muted); font-size: .95rem; font-weight: 600;
+  padding: .7rem 1.5rem;
+  cursor: pointer;
+  transition: border-color .15s, color .15s;
+}
+.feedback-btn-secondary:hover { border-color: var(--accent); color: var(--text); }
+
+/* Nút Tiếp tục khi chưa pass — ít nổi bật hơn Thử lại */
+.feedback-btn-next {
+  background: #2a2d42 !important;
+  color: var(--muted) !important;
+}
+.feedback-btn-next:hover:not(:disabled) { background: #33364f !important; color: var(--text) !important; }
+
 /* ── Lession Done ────────────────────────────────────────────── */
 .lession-done-page {
   min-height: 100vh;

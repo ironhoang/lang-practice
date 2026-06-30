@@ -36,6 +36,7 @@ migrate auth-service
 migrate user-service
 migrate catalog-service
 migrate progress-service
+migrate audio-service
 
 echo ""
 log "=== Seed ==="

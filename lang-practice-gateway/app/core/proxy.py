@@ -17,10 +17,11 @@ SERVICE_MAP = {
     "/users":    settings.USER_SERVICE_URL,
     "/catalog":  settings.CATALOG_SERVICE_URL,
     "/progress": settings.PROGRESS_SERVICE_URL,
+    "/audio":    settings.AUDIO_SERVICE_URL,
 }
 
-# Dùng chung 1 client — tái sử dụng connection pool
-_http_client = httpx.AsyncClient(timeout=10.0)
+# Timeout dài hơn cho audio upload (file tới 10MB)
+_http_client = httpx.AsyncClient(timeout=httpx.Timeout(10.0, read=30.0))
 
 
 def _resolve_target(path: str) -> str | None:

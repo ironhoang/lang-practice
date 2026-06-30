@@ -93,6 +93,7 @@ export default function LessionPage() {
           <PronunciationExercise
             key={exercise.uid}
             exercise={exercise}
+            unitId={unitId!}
             onComplete={() => handleComplete(true)}
           />
         )}
